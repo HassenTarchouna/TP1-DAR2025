@@ -1,48 +1,49 @@
 package ClientPackage;
 
-import java.io.*;
 import java.net.*;
+import java.io.*;
 import java.util.Scanner;
 
 public class Client {
     public static void main(String[] args) {
         try {
-            // Étape 1 : Connexion au serveur on utilisant un socket
-            Socket socket = new Socket("localhost", 5000);
-            System.out.println("Je suis un client connecté au serveur.");
+            Scanner sc = new Scanner(System.in);
+            //resolving the IP address of the server;
+            InetAddress serverIP = InetAddress.getByName("192.168.56.1");
+            int port = 5000;
+            //using a socket and binding it to the server IP to connect to the server
+            Socket socket = new Socket(serverIP, port);
+            System.out.println("Connecté au serveur : " + serverIP);
 
-            DataInputStream input = new DataInputStream(socket.getInputStream());
+            //creating the output and input stream for the client server
             DataOutputStream output = new DataOutputStream(socket.getOutputStream());
+            DataInputStream input = new DataInputStream(socket.getInputStream());
 
-            Scanner scanner = new Scanner(System.in);
-            int x;
+            System.out.println("Choisissez une opération :");
+            System.out.println("1. Addition (+5)");
+            System.out.println("2. Soustraction (-5)");
+            System.out.println("3. Multiplication (*5)");
+            System.out.println("4. Division (/5)");
+            System.out.println("0. Quitter");
 
-            // Étape 2 : boucle de saisie (repeat until enter we enter 0 to the console)
-            do {
-                System.out.print("Entrez un entier (0 pour quitter) : ");
-                x = scanner.nextInt();
+            //sending the input value via socket output stream to the server
+            System.out.println("select your operation : ");
+            output.writeInt(sc.nextInt());
 
-                // Envoi de l'entier au serveur
-                output.writeInt(x);
 
-                if (x != 0) {
-                    // Réception du résultat
-                    int result = input.readInt();
-                    System.out.println("Résultat reçu du serveur : " + result);
-                }
 
-            } while (x != 0);
+            System.out.println("select your value of operation :");
+            output.writeDouble(sc.nextDouble());
 
-            System.out.println("Fin de la communication. Fermeture du client...");
+            System.out.println( "result : " + input.readDouble());
 
-            // Étape 3 : fermeture
-            scanner.close();
             input.close();
             output.close();
             socket.close();
+            sc.close();
 
         } catch (IOException e) {
-            System.out.println("Erreur côté client : " + e.getMessage());
+            System.out.println("Erreur client : " + e.getMessage());
         }
     }
 }
